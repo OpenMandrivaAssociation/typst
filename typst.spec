@@ -22,6 +22,10 @@ tar -zxf %{SOURCE1}
 # openssl-sys 0.9.107 rejects OpenSSL 4. The 3.x bindings match this ABI.
 sed -i -e 's/openssl_version >= 0x4_00_00_00_0/openssl_version >= 0x5_00_00_00_0/' \
 	vendor/openssl-sys/build/main.rs
+# cargo --frozen rejects the edited file until its vendor checksum matches.
+sum=$(sha256sum vendor/openssl-sys/build/main.rs | awk '{print $1}')
+sed -i -e "s|\(\"build/main.rs\":\) *\"[0-9a-f]\{64\}|\1\"${sum}|" \
+	vendor/openssl-sys/.cargo-checksum.json
 mkdir -p .cargo
 cat >> .cargo/config.toml << EOF
 [source.crates-io]
